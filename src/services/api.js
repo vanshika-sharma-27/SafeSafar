@@ -1,25 +1,20 @@
-const BASE_URL = "http://localhost:5000/api"; // change later
+import axios from "axios";
 
-export const api = {
-  post: async (endpoint, data) => {
-    try {
-      const res = await fetch(`${BASE_URL}${endpoint}`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(data),
-      });
+const API = "http://localhost:5000/api/settings";
 
-      const result = await res.json();
+export const getSettings = async () => {
+  const res = await axios.get(API);
+  return res.data;
+};
 
-      if (!res.ok) {
-        throw new Error(result.message || "API Error");
-      }
+export const updateSettings = async (data) => {
+  const res = await axios.put(API, data);
+  return res.data;
+};
 
-      return result;
-    } catch (error) {
-      throw error;
-    }
-  },
+export const fetchSafeZones = async () => {
+  return [
+    { name: "Police Station", lat: 28.6, lng: 77.2 },
+    { name: "Hospital", lat: 28.61, lng: 77.21 },
+  ];
 };

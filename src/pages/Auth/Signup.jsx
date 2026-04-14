@@ -1,67 +1,95 @@
 import { useState } from "react";
 import { useAuth } from "../../context/AuthContext";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 
-const Signup = () => {
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    password: "",
-  });
-
+export default function Signup() {
   const { signup } = useAuth();
   const navigate = useNavigate();
 
-  const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
-  };
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [error, setError] = useState("");
 
-  const handleSubmit = async (e) => {
+  const handleSignup = async (e) => {
     e.preventDefault();
+    setError("");
+
+    if (password !== confirm) {
+      return setError("Passwords do not match");
+    }
+
+    if (password.length < 6) {
+      return setError("Password must be at least 6 characters");
+    }
+
     try {
-      await signup(form);
+      await signup(email, password);
       navigate("/home");
     } catch (err) {
-      alert(err.message);
+      setError("Signup failed (email may already exist)");
     }
   };
 
   return (
-    <div className="flex h-screen items-center justify-center">
-      <form onSubmit={handleSubmit} className="p-6 shadow-md rounded w-80">
-        <h2 className="text-xl mb-4">Signup</h2>
+    <div className="flex items-center justify-center min-h-screen bg-darkBg">
+      <div className="w-full max-w-md bg-cardBg p-8 rounded-2xl shadow-lg">
 
-        <input
-          type="text"
-          name="name"
-          placeholder="Name"
-          className="w-full mb-3 p-2 border"
-          onChange={handleChange}
-        />
+        <h1 className="text-3xl font-bold text-center mb-6">
+          Create Account
+        </h1>
 
-        <input
-          type="email"
-          name="email"
-          placeholder="Email"
-          className="w-full mb-3 p-2 border"
-          onChange={handleChange}
-        />
+        {error && (
+          <p className="text-red-400 text-sm mb-4 text-center">
+            {error}
+          </p>
+        )}
 
-        <input
-          type="password"
-          name="password"
-          placeholder="Password"
-          className="w-full mb-3 p-2 border"
-          onChange={handleChange}
-        />
+        <form onSubmit={handleSignup} className="space-y-4">
 
-        <button className="w-full bg-green-500 text-white p-2">
-          Signup
-        </button>
-      </form>
+          <input
+            type="email"
+            placeholder="Enter email"
+            className="w-full p-3 rounded-lg bg-slate-800 outline-none"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+
+          <input
+            type="password"
+            placeholder="Enter password"
+            className="w-full p-3 rounded-lg bg-slate-800 outline-none"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+
+          <input
+            type="password"
+            placeholder="Confirm password"
+            className="w-full p-3 rounded-lg bg-slate-800 outline-none"
+            value={confirm}
+            onChange={(e) => setConfirm(e.target.value)}
+            required
+          />
+
+          <button
+            type="submit"
+            className="w-full bg-primary py-3 rounded-lg font-semibold hover:opacity-90"
+          >
+            Sign Up
+          </button>
+        </form>
+
+        <p className="text-center mt-6 text-sm text-gray-400">
+          Already have an account?{" "}
+          <Link to="/login" className="text-primary">
+            Login
+          </Link>
+        </p>
+
+      </div>
     </div>
   );
-};
-
-
-export default Signup;
+}

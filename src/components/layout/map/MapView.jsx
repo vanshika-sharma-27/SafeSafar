@@ -1,9 +1,24 @@
-const MapView = () => {
-  return (
-    <div className="h-full w-full bg-gray-300 flex items-center justify-center">
-      <p className="text-gray-600">Map Loading...</p>
-    </div>
-  );
-};
+import { useEffect, useRef } from "react";
 
-export default MapView;
+export default function MapView({ location }) {
+  const mapRef = useRef(null);
+
+  useEffect(() => {
+    if (!location) return;
+
+    // Mock map (replace with Google Maps later)
+    mapRef.current.innerHTML = `
+      <div style="padding:20px;">
+        📍 Latitude: ${location.lat} <br/>
+        📍 Longitude: ${location.lng}
+      </div>
+    `;
+  }, [location]);
+
+  return (
+    <div
+      ref={mapRef}
+      className="h-64 bg-gray-200 rounded-lg"
+    />
+  );
+}
